@@ -1,6 +1,7 @@
 const filmEl=$('#film'),cue=$('.cue')
 function resize(){
  w=$('main').clientWidth;h=$('main').clientHeight
+ ripples.length=0
  const d=min(2,devicePixelRatio,2050/w)
  cloud.canvas.width=Math.round(w*d);cloud.canvas.height=Math.round(h*d)
  cloud.setTransform(d,0,0,d,0,0)
@@ -16,6 +17,22 @@ function grain(){
  ctx.putImageData(p,0,0)
  $('#noise').style.backgroundImage='url('+c.toDataURL()+')'
 }
+const themeButton=$('#theme')
+function displayTheme(){
+ const label=nightMode?'Switch to light mode':'Switch to dark mode'
+ themeButton.title=label
+ themeButton.setAttribute('aria-label',label)
+ document.documentElement.dataset.theme=nightMode?'dark':'light'
+ canvasPaper=getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()
+ $('meta[name="theme-color"]').content=canvasPaper
+ force=true
+}
+themeButton.onclick=()=>{
+ nightMode=!nightMode
+ displayTheme()
+ try{localStorage.setItem('portfolio:theme',document.documentElement.dataset.theme)}catch{}
+}
+displayTheme()
 function updatePause(){
  $('#pause path').setAttribute('d',pause?'M5 2L18 10L5 18Z':'M5 3h3v14H5zM12 3h3v14h-3z')
  $('#pause').setAttribute('aria-label',pause?'Play motion':'Pause motion')
@@ -28,6 +45,7 @@ reduced.onchange=e=>{pause=e.matches;updatePause()}
 function pointer(e){
  if(view)return
  tx=e.clientX;ty=e.clientY
+ if(!drag&&e.pointerType!=='touch')cloud.canvas.style.cursor=onFlower(tx,ty)?'pointer':''
  if(drag&&drag.pointerId===e.pointerId){
   const dx=tx-drag.x,dy=ty-drag.y
   drag.moved ||= Math.hypot(dx,dy)>6
@@ -47,13 +65,14 @@ window.onpointermove=pointer
 filmEl.onpointerdown=e=>{
  if(view||!e.isPrimary||e.button!==0||!ready)return
  speed=vertical=0;spinAim=null;focusId=-1
- drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:e.timeStamp,id:e.target.dataset.id,origin:e.target.getBoundingClientRect()}
+ drag={flower:e.target===cloud.canvas&&onFlower(e.clientX,e.clientY),pointerId:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,time:e.timeStamp,id:e.target.dataset.id,origin:e.target.getBoundingClientRect()}
  force=true;filmEl.setPointerCapture(e.pointerId)
 }
 filmEl.onpointerup=e=>{
  if(!drag||drag.pointerId!==e.pointerId)return
  const {id,moved,time}=drag
  if(!moved&&id!=null)showProject(+id,1,drag.origin)
+ else if(!moved&&drag.flower&&hypot(e.clientX-drag.x,e.clientY-drag.y)<8)scatterInk(drag.x,drag.y)
  if(pause||e.timeStamp-time>140)speed=vertical=0
  drag=null;hover=-1;force=true
 }
@@ -92,7 +111,7 @@ let lastPrint=0
 function draw(now){
  requestAnimationFrame(draw)
  if(pendingRepos&&!view&&!drag)installRepos(pendingRepos)
- if(!ready||document.hidden||((pause||view)&&!force))return
+ if(!ready||document.hidden||((pause||view)&&!force&&!ripples.length))return
  const dt=pause?0:clamp((now-prev)*.001,0,.04)
  prev=now;t+=dt;force=false
  if(!pause){x+=(tx-x)*.135;y+=(ty-y)*.135}

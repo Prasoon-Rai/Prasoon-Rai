@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0a07">
+<meta name="theme-color" content="#ffc807">
 <meta name="description" content="Prasoon Rai’s interactive GitHub portfolio. Graphics, embedded systems, media and neural networks from Liverpool, UK.">
 <title>Prasoon Rai — Portfolio</title>
+<script>
+try {
+ if(localStorage.getItem('portfolio:theme')==='dark')document.documentElement.dataset.theme='dark'
+} catch {}
+</script>
 <style>/* styles */</style>
 </head>
 <body>
 <main>
-  <div id="film" role="group" aria-label="GitHub projects. Drag, scroll, or use the arrow keys. Press Enter to open a project." tabindex="0">
+  <div id="film" role="group" aria-label="GitHub projects. Drag, scroll, or use the arrow keys. Press Enter to open a project. Tap a flower or leaf to reveal ASCII." tabindex="0">
     <canvas id="cloud"></canvas><div id="roll" aria-hidden="true"></div>
   </div>
-  <div id="shade"></div>
   <span class="cue">Drag to rotate</span>
   <header>
     <h1><button class="logo" aria-label="Prasoon Rai — open index">PRASOON RAI</button></h1>
     <div class="controls">
+      <button id="theme" aria-label="Switch to dark mode">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path class="moon" d="M14.2 2.1A10 10 0 1 0 22 14.4 8.6 8.6 0 0 1 14.2 2.1ZM19 2l1.2 3.8L24 7l-3.8 1.2L19 12l-1.2-3.8L14 7l3.8-1.2Z"/>
+          <g class="sun"><circle cx="12" cy="12" r="5.2"/><path stroke="currentColor" stroke-width="2.4" d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
+        </svg>
+      </button>
       <button id="pause" aria-label="Pause motion"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button>
       <button id="index" aria-expanded="false" aria-controls="catalog">Index <span>+</span></button>
     </div>

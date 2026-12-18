@@ -161,28 +161,12 @@ function centerTicket(id,instant=false){
  }else spinAim=null
  focusId=id;hover=-1;speed=vertical=0;force=true
 }
-function sky(w,h,t,x,y,r){
- cloud.fillStyle='#0b0a07'
- cloud.fillRect(0,0,w,h)
- cloud.save()
- cloud.translate(w*.5+(x-w*.5)*.05,h*.485+(y-h*.5)*.05)
- cloud.rotate(-.36+.1*cos(t*.35))
- function wash(dx,dy,rx,ry,stops){
-  cloud.save();cloud.translate(dx,dy);cloud.scale(rx,ry)
-  const grad=cloud.createRadialGradient(0,0,0,0,0,1)
-  stops.forEach(([d,color])=>grad.addColorStop(d,color))
-  cloud.fillStyle=grad;cloud.fillRect(-1,-1,2,2);cloud.restore()
- }
- const span=max(w*.69,r*2.6)
- wash(0,0,span,r*(1.28+.18*sin(t*.62)),[[0,'#fffac0'],[.26,'#ffe51b'],[.51,'#c79b00'],[.76,'#483207'],[1,'#0b0a0700']])
- cloud.restore()
-}
 function film(w,h,t,dt,x,y){
  const phone=w/h<.95
  const radius=min(w*(phone?.329:.323),h*(phone?.267:.281))
  const count=prints.length
  const width=radius*clamp(3.06/Math.sqrt(count||1),.44,.71)
- const grabbed=drag&&!view?1:0
+ const grabbed=drag&&(!drag.flower||drag.moved)&&!view?1:0
  flare+=(grabbed-flare)*(pause?1:1-exp(-dt*(grabbed?11:8)))
  // Spread centres 75% farther apart on wide screens. Reserve room for the
  // edge posters at peak perspective, including the extra reach while dragging.
@@ -201,7 +185,7 @@ function film(w,h,t,dt,x,y){
    spin((speed+.31*glide)*dt,(vertical+.127*sin(t*.61)*glide)*dt)
   }
  }
- sky(w,h,t,x,y,radius)
+ drawBotanical(t)
  if(!count)return
  points.forEach(project)
  const ordered=points.slice().sort((a,b)=>b.Z-a.Z)
