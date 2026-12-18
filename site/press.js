@@ -184,6 +184,10 @@ function film(w,h,t,dt,x,y){
  const width=radius*clamp(3.06/Math.sqrt(count||1),.44,.71)
  const grabbed=drag&&!view?1:0
  flare+=(grabbed-flare)*(pause?1:1-exp(-dt*(grabbed?11:8)))
+ // Spread centres 75% farther apart on wide screens. Reserve room for the
+ // edge posters at peak perspective, including the extra reach while dragging.
+ const reach=radius*(1+(phone?.17:.235)*flare)
+ const spread=phone||w<=920?1:clamp((w*.49-width*.56)/(reach*1.098*1.034),1,1.75)
  if(!drag&&!view&&!pause){
   if(spinAim){
    const amount=1-exp(-dt*9)
@@ -214,8 +218,8 @@ function film(w,h,t,dt,x,y){
   const active=!drag&&!view&&(focusId>=0?focusId===id:hover===id)
   el.lift+=(Number(active)-el.lift)*(pause?1:1-exp(-dt*11))
   const perspective=1/(1-.25*p.Z)
-  const distance=radius*perspective*(1+(phone?.17:.235)*flare)
-  const px=p.X*distance*1.098,py=p.Y*distance-(phone?.013:0)*h
+  const distance=reach*perspective
+  const px=p.X*distance*1.098*spread,py=p.Y*distance-(phone?.013:0)*h
   const size=width*perspective*(1+.22*el.lift-.10*flare)
   const strength=pause?0:el.lift*.58+.36*flare
   if(strength>.01||el.bent){
