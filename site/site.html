@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a07">
+<meta name="description" content="Prasoon Rai’s interactive GitHub portfolio. Graphics, embedded systems, media and neural networks from Liverpool, UK.">
+<title>Prasoon Rai — Portfolio</title>
+<style>/* styles */</style>
+</head>
+<body>
+<main>
+  <div id="film" role="group" aria-label="GitHub projects. Drag, scroll, or use the arrow keys. Press Enter to open a project." tabindex="0">
+    <canvas id="cloud"></canvas><div id="roll" aria-hidden="true"></div>
+  </div>
+  <div id="shade"></div>
+  <span class="cue">Drag to rotate</span>
+  <header>
+    <h1><button class="logo" aria-label="Prasoon Rai — open index">PRASOON RAI</button></h1>
+    <div class="controls">
+      <button id="pause" aria-label="Pause motion"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button>
+      <button id="index" aria-expanded="false" aria-controls="catalog">Index <span>+</span></button>
+    </div>
+  </header>
+  <div id="layer" hidden>
+    <section id="catalog" hidden aria-label="About Prasoon Rai" tabindex="-1">
+      <div class="eyebrow">Liverpool, UK</div>
+      <h2>Prasoon Rai</h2>
+      <p>19 yo. Computer Graphics and Machine Learning enthusiast currently wrapping my head around OpenGL :)</p>
+    </section>
+    <section id="reader" hidden aria-label="Selected project">
+      <div class="sleeve">
+        <div id="paper" aria-hidden="true"></div>
+        <article>
+          <div class="eyebrow"><span id="number"></span><span id="tech"></span></div>
+          <h2 id="title" aria-live="polite"></h2>
+          <p id="desc"></p>
+          <a class="repo" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </article>
+      </div>
+      <nav class="pager" aria-label="Browse prints">
+        <button id="prev" aria-label="Previous project">←</button>
+        <button id="back">All prints</button>
+        <button id="next" aria-label="Next project">→</button>
+      </nav>
+    </section>
+  </div>
+  <footer>
+    <a class="email" href="mailto:prasoonrai181@gmail.com">EMAIL ↗</a>
+    <nav aria-label="Social profiles">
+      <a target="_blank" rel="noopener" href="https://github.com/Prasoon-Rai">GitHub ↗</a>
+      <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/prasoonraii/">LinkedIn ↗</a>
+      <a target="_blank" rel="noopener" href="https://www.instagram.com/prasoon_raii/">Instagram ↗</a>
+    </nav>
+  </footer>
+  <div id="noise"></div>
+  <noscript>Enable JavaScript to browse the animated prints.</noscript>
+</main>
+<script>/* scripts */</script>
+</body>
+</html>
