@@ -1,0 +1,50 @@
+name: Project posters
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'Optional repo name to redraw a poster outside the original 28'
+        type: string
+        required: false
+      dry_run:
+        description: 'Check the queue without using OpenAI'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-posters
+  cancel-in-progress: false
+jobs:
+  draw:
+    if: github.repository == 'Prasoon-Rai/Prasoon-Rai' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Check generator
+        run: npm test
+      - name: Draw new posters
+        id: draw
+        env:
+          POSTER_REPO: ${{ inputs.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/posters.cjs
+      - name: Validate and publish saved prints
+        run: |
+          npm run build
+          if ! git diff --quiet -- site/generated.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add site/generated.json
+            git commit -m 'Update public project queue and artwork'
+            git push origin HEAD:main
+          fi
+      - name: Report incomplete prints
+        if: steps.draw.outputs.failed == 'true'
+        run: exit 1

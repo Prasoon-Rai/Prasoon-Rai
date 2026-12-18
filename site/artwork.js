@@ -38,8 +38,9 @@ const subjects=[
  [/game|arcade/i,'arcade','Arcade'],[/graph|plot|metric/i,'loss','Graphs'],
  [/install|linux/i,'install','System'],[/text|language model/i,'type','Text']
 ]
+const originals=new Map(snapshot.map(repo=>[repo.id,editions.get(repo.name)]))
 function editionFor(repo){
- if(editions.has(repo.name))return editions.get(repo.name)
+ if(originals.get(repo.id))return originals.get(repo.id)
  const subject=subjects.find(([rule])=>rule.test(repo.name+' '+(repo.description||'')))
  return subject?subject.slice(1):['monogram','GitHub / Repo']
 }

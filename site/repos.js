@@ -1,5 +1,5 @@
 const account='Prasoon-Rai'
-const cacheKey='portfolio:'+account+':public-v1'
+const cacheKey='portfolio:'+account+':public-v2'
 const refreshPeriod=10*60*1000
 let works=[],pendingRepos=null,loading=false,checkedAt=0
 const wrap=(i,n=works.length)=>((i%n)+n)%n
@@ -12,7 +12,8 @@ function normalize(rows){
   const {id,name,language,description,created_at}=row
   if(!Number.isSafeInteger(id)||typeof name!=='string'||!/^[\w.-]+$/.test(name)||name==='.'||name==='..')throw Error('Invalid repository')
   if(row.private||row.owner&&row.owner.login?.toLowerCase()!==account.toLowerCase())continue
-  unique.set(id,{id,name,description:description||null,language:language||null,created_at})
+  if(!originals.has(id)&&!Object.hasOwn(generated,id))continue
+  unique.set(id,{id,name,print:generated[id],description:description||null,language:language||null,created_at})
  }
  return [...unique.values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||b.id-a.id)
 }
@@ -32,10 +33,20 @@ function installRepos(rows){
  loadPrints()
  force=true
 }
+// Refresh approved artwork even when an existing tab predates a deployment.
+async function publishedPrints(){
+ try{
+  const url='https://raw.githubusercontent.com/'+account+'/'+account+'/main/site/generated.json'
+  const response=await fetch(url,{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(10000)})
+  if(response.ok)return readPublished(await response.json(),originals)
+ }catch{}
+ return generated
+}
 async function refreshRepos(){
  if(loading||document.hidden)return
  loading=true;checkedAt=Date.now()
  try{
+  const artwork=publishedPrints()
   const rows=[]
   for(let page=1;;page++){
    const controller=new AbortController()
@@ -50,6 +61,7 @@ async function refreshRepos(){
     if(batch.length<100)break
    }finally{clearTimeout(timeout)}
   }
+  generated=await artwork
   const repos=normalize(rows)
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),rows:repos}))}catch{}
   installRepos(repos)

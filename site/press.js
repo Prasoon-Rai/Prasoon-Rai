@@ -13,7 +13,8 @@ let flare=0,speed=0,drag=null,hover=-1,spinAim=null
 function ticket(i){
  const repo=works[i],rnd=random(repo.id)
  const page=document.createElement('canvas'),c=page.getContext('2d')
- const [theme,caption]=editionFor(repo)
+ const design=repo.print
+ const [theme,caption]=design?['custom',design.caption]:editionFor(repo)
  const W=520,H=760
  page.width=W;page.height=H
  const tone=colorFor(i)
@@ -45,7 +46,8 @@ function ticket(i){
   type(line,0,0,font);c.restore()
  })
  c.save();c.beginPath();c.rect(16,224,488,390);c.clip()
- if(theme==='terrain'){
+ if(design)drawGenerated(c,design,black,tone)
+ else if(theme==='terrain'){
   // Ridge line made of successive noisy elevation contours.
   rect(16,224,488,390,black);circle(350,338,89,tone)
   for(let j=0;j<118;j++){
